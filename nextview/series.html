@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Series - Nextview</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="main.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="dark-mode">
+
+  <!-- Navbar igual a movies.html -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <a href="index.html" class="logo">
+        <span class="logo-icon">N</span>
+        <span class="logo-text">NEXTVIEW</span>
+      </a>
+    </div>
+
+    <div class="navbar-search">
+      <div class="search-container">
+        <input type="text" placeholder="Buscar series..." class="search-input" id="searchInput" />
+        <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="notifications-btn">
+        <i class="fas fa-bell"></i>
+        <span class="notification-badge">3</span>
+      </button>
+      <div class="profile-dropdown">
+        <img src="assets/images/default-avatar.jpg" alt="Perfil" class="profile-avatar" />
+        <div class="dropdown-menu">
+          <a href="profile.html"><i class="fas fa-user"></i> Mi Perfil</a>
+          <a href="settings.html"><i class="fas fa-cog"></i> Configuración</a>
+          <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item">
+        <i class="fas fa-home"></i><span>Inicio</span>
+      </a>
+      <a href="movies.html" class="nav-item">
+        <i class="fas fa-film"></i><span>Películas</span>
+      </a>
+      <a href="series.html" class="nav-item active">
+        <i class="fas fa-tv"></i><span>Series</span>
+      </a>
+      <a href="favoritos.html" class="nav-item">
+        <i class="fas fa-heart"></i><span>Favoritos</span>
+      </a>
+      <a href="watchlist.html" class="nav-item">
+        <i class="fas fa-bookmark"></i><span>Mi Lista</span>
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="genres.html" class="nav-item">
+        <i class="fas fa-tags"></i><span>Géneros</span>
+      </a>
+      <a href="new.html" class="nav-item">
+        <i class="fas fa-star"></i><span>Nuevos Lanzamientos</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle">
+        <i class="fas fa-moon"></i><span>Modo Oscuro</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <h1>Series</h1>
+    <div id="seriesContainer" class="content-grid">
+      <!-- Aquí se cargan las series -->
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <script>
+    const seriesContainer = document.getElementById('seriesContainer');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+
+    async function loadSeries(searchTerm = '') {
+      try {
+        let query = supabase
+          .from('contenido')
+          .select('*')
+          .eq('categoria', 'serie');
+
+        if (searchTerm) {
+          query = query.ilike('titulo', `%${searchTerm}%`);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          seriesContainer.innerHTML = '<p>No se encontraron series.</p>';
+          return;
+        }
+
+        seriesContainer.innerHTML = data.map(serie => `
+          <div class="content-card" onclick="window.location.href='detail.html?id=${serie.id}'" style="cursor:pointer;">
+            <img src="${serie.poster_url}" alt="${serie.titulo}" />
+            <div class="card-info">
+              <h3>${serie.titulo}</h3>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        seriesContainer.innerHTML = `<p>Error al cargar series: ${err.message}</p>`;
+      }
+    }
+
+    searchBtn.addEventListener('click', () => {
+      loadSeries(searchInput.value.trim());
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        loadSeries(searchInput.value.trim());
+      }
+    });
+
+    loadSeries();
+  </script>
+</body>
+</html>

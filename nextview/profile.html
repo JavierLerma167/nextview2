@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editar Perfil - Nextview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #141414;
+      color: #f5f5f5;
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      padding: 2rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .profile-container {
+      background-color: #222;
+      border-radius: 10px;
+      padding: 2rem;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+      text-align: center;
+    }
+    .profile-avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 1rem;
+      border: 3px solid #e50914;
+    }
+    h1 {
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+    button {
+      background-color: #e50914;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      margin-top: 0.5rem;
+    }
+    button:hover {
+      background-color: #b40c0c;
+    }
+    .message {
+      margin-top: 1rem;
+      font-weight: 600;
+    }
+    .error {
+      color: #f44336;
+    }
+    .success {
+      color: #4caf50;
+    }
+  </style>
+</head>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    // Verificar si hay usuario autenticado y redirigir si no
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        window.location.href = 'login.html';
+      }
+    });
+  </script>
+
+  <div class="profile-container">
+    <h1>Editar Perfil</h1>
+    <img src="assets/images/default-avatar.jpg" alt="Avatar" id="profileAvatar" class="profile-avatar" />
+    <input type="text" id="nameInput" placeholder="Nombre completo" />
+    <input type="file" id="avatarInput" accept="image/*" />
+    <button id="saveBtn">Guardar Cambios</button>
+    <button id="logoutBtn" style="background:#555; margin-top: 1rem;">Cerrar Sesión</button>
+    <p id="message" class="message"></p>
+  </div>
+
+  <script>
+    const avatarInput = document.getElementById('avatarInput');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const nameInput = document.getElementById('nameInput');
+    const messageEl = document.getElementById('message');
+
+    async function loadProfile() {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error || !user) {
+        messageEl.textContent = 'No has iniciado sesión.';
+        messageEl.className = 'message error';
+        return;
+      }
+
+      nameInput.value = user.user_metadata?.full_name || '';
+      profileAvatar.src = user.user_metadata?.avatar_url || 'assets/images/default-avatar.jpg';
+    }
+
+    async function uploadAvatar(file, userId) {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${userId}/avatar.${fileExt}`;
+      const filePath = `avatars/${fileName}`;
+
+      // Subir a Storage bucket "avatars"
+      const { data, error } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (error) {
+        throw error;
+      }
+
+      // Obtener URL pública
+      const { data: publicUrlData } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      return publicUrlData.publicUrl;
+    }
+
+    async function saveProfile() {
+      messageEl.textContent = '';
+      messageEl.className = 'message';
+
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        messageEl.textContent = 'Usuario no autenticado.';
+        messageEl.className = 'message error';
+        return;
+      }
+
+      let avatarUrl = user.user_metadata?.avatar_url || '';
+
+      if (avatarInput.files.length > 0) {
+        try {
+          avatarUrl = await uploadAvatar(avatarInput.files[0], user.id);
+        } catch (err) {
+          messageEl.textContent = 'Error al subir la imagen.';
+          messageEl.className = 'message error';
+          return;
+        }
+      }
+
+      // Actualizar metadata del usuario
+      const { error: updateError } = await supabase.auth.updateUser({
+        data: {
+          full_name: nameInput.value,
+          avatar_url: avatarUrl
+        }
+      });
+
+      if (updateError) {
+        messageEl.textContent = 'Error al actualizar perfil.';
+        messageEl.className = 'message error';
+        return;
+      }
+
+      messageEl.textContent = 'Perfil actualizado con éxito.';
+      messageEl.className = 'message success';
+
+      profileAvatar.src = avatarUrl;
+    }
+
+    async function logout() {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        alert('Error al cerrar sesión.');
+        return;
+      }
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', saveProfile);
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+</body>
+</html>

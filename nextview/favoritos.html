@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Favoritos - Nextview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #141414;
+      color: #f5f5f5;
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    h1 {
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    #favoritesContainer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .content-card {
+      background-color: #222;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+      width: 200px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s;
+    }
+    .content-card:hover {
+      transform: scale(1.05);
+      cursor: pointer;
+    }
+    .card-img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+    .card-info {
+      padding: 0.75rem 1rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-info h3 {
+      margin: 0 0 1rem 0;
+      font-size: 1.1rem;
+    }
+    .card-info button {
+      background-color: #e50914;
+      border: none;
+      color: #fff;
+      padding: 0.5rem;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .card-info button:hover {
+      background-color: #b40c0c;
+    }
+    p {
+      text-align: center;
+      font-style: italic;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mis Favoritos</h1>
+  <div id="favoritesContainer">
+    <p>Cargando favoritos...</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <script>
+    async function loadFavorites() {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        document.getElementById('favoritesContainer').innerHTML = '<p>Debes iniciar sesión para ver tus favoritos.</p>';
+        return;
+      }
+
+      const userId = user.id;
+
+      const { data: favorites, error } = await supabase
+        .from('favoritos')
+        .select('content_id')
+        .eq('user_id', userId);
+
+      if (error) {
+        console.error('Error al cargar favoritos:', error);
+        document.getElementById('favoritesContainer').innerHTML = '<p>Error cargando favoritos.</p>';
+        return;
+      }
+
+      if (!favorites.length) {
+        document.getElementById('favoritesContainer').innerHTML = '<p>No tienes favoritos aún.</p>';
+        return;
+      }
+
+      const contentIds = favorites.map(f => f.content_id);
+      const { data: contents, error: contentError } = await supabase
+        .from('contenido')
+        .select('*')
+        .in('id', contentIds);
+
+      if (contentError) {
+        console.error('Error al cargar contenido favorito:', contentError);
+        document.getElementById('favoritesContainer').innerHTML = '<p>Error cargando contenido favorito.</p>';
+        return;
+      }
+
+      const html = contents.map(item => `
+        <div class="content-card" onclick="location.href='detail.html?id=${item.id}'">
+          <img src="${item.poster_url}" alt="${item.titulo}" class="card-img" />
+          <div class="card-info">
+            <h3>${item.titulo}</h3>
+            <button onclick="event.stopPropagation(); removeFavorite(${item.id});">Quitar de Favoritos</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('favoritesContainer').innerHTML = html;
+    }
+
+    async function removeFavorite(contentId) {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        alert('Debes iniciar sesión para quitar favoritos.');
+        return;
+      }
+      const userId = user.id;
+
+      const { error } = await supabase
+        .from('favoritos')
+        .delete()
+        .eq('user_id', userId)
+        .eq('content_id', contentId);
+
+      if (error) {
+        alert('Error al quitar favorito.');
+        return;
+      }
+
+      alert('Favorito eliminado.');
+      loadFavorites();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFavorites);
+  </script>
+</body>
+</html>

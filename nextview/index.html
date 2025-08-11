@@ -1,0 +1,209 @@
+<!-- index.html (versión mejorada) -->
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nextview - Streaming Premium</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="main.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="dark-mode">
+  <!-- Navbar Superior -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+      <a href="index.html" class="logo">
+        <span class="logo-icon">N</span>
+        <span class="logo-text">NEXTVIEW</span>
+      </a>
+    </div>
+
+    <div class="navbar-search">
+      <div class="search-container">
+        <input type="text" placeholder="Buscar películas, series..." class="search-input">
+        <button class="search-btn"><i class="fas fa-search"></i></button>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="notifications-btn">
+        <i class="fas fa-bell"></i>
+        <span class="notification-badge">3</span>
+      </button>
+      <div class="profile-dropdown">
+        <img src="assets/images/default-avatar.jpg" alt="Perfil" class="profile-avatar">
+        <div class="dropdown-menu">
+          <a href="profile.html"><i class="fas fa-user"></i> Mi Perfil</a>
+          <a href="settings.html"><i class="fas fa-cog"></i> Configuración</a>
+          <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar Colapsable -->
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item active">
+        <i class="fas fa-home"></i>
+        <span>Inicio</span>
+      </a>
+      <a href="movies.html" class="nav-item">
+        <i class="fas fa-film"></i>
+        <span>Películas</span>
+      </a>
+      <a href="series.html" class="nav-item">
+        <i class="fas fa-tv"></i>
+        <span>Series</span>
+      </a>
+      <a href="favoritos.html" class="nav-item">
+        <i class="fas fa-heart"></i>
+        <span>Favoritos</span>
+      </a>
+      <a href="watchlist.html" class="nav-item">
+        <i class="fas fa-bookmark"></i>
+        <span>Mi Lista</span>
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="genres.html" class="nav-item">
+        <i class="fas fa-tags"></i>
+        <span>Géneros</span>
+      </a>
+      <a href="new.html" class="nav-item">
+        <i class="fas fa-star"></i>
+        <span>Nuevos Lanzamientos</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle">
+        <i class="fas fa-moon"></i>
+        <span>Modo Oscuro</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main class="main-content">
+    <!-- Hero Banner -->
+    <section class="hero-banner"
+      style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url('assets/images/hero-bg.jpg');">
+      <div class="hero-content">
+        <h1 class="hero-title">The Last of Us</h1>
+        <p class="hero-description">Una emocionante serie post-apocalíptica basada en el aclamado videojuego.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary">
+            <i class="fas fa-play"></i> Reproducir
+          </button>
+          <button class="btn btn-outline">
+            <i class="fas fa-info-circle"></i> Más información
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nuevos Lanzamientos -->
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Nuevos Lanzamientos</h2>
+        <a href="#" class="view-all">Ver todo</a>
+      </div>
+      <div class="content-carousel" id="newReleases">
+        <!-- Contenido dinámico desde JS -->
+      </div>
+    </section>
+
+    <!-- Populares -->
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Populares</h2>
+        <a href="#" class="view-all">Ver todo</a>
+      </div>
+      <div class="content-carousel" id="popularMovies">
+        <!-- Contenido dinámico desde JS -->
+      </div>
+    </section>
+
+    <!-- Recomendadas para ti -->
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Recomendadas para ti</h2>
+        <a href="#" class="view-all">Ver todo</a>
+      </div>
+      <div class="content-carousel" id="recommendedMovies">
+        <!-- Contenido dinámico desde JS -->
+      </div>
+    </section>
+
+    <!-- Tendencias -->
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Tendencias</h2>
+        <a href="#" class="view-all">Ver todo</a>
+      </div>
+      <div class="content-carousel" id="trendingMovies">
+        <!-- Contenido dinámico desde JS -->
+      </div>
+    </section>
+
+    <!-- Continuar viendo -->
+    <section class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">Continuar viendo</h2>
+        <a href="#" class="view-all">Ver todo</a>
+      </div>
+      <div class="content-carousel" id="continueWatching">
+        <!-- Contenido dinámico desde JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <span class="logo-icon">N</span>
+        <span class="logo-text">NEXTVIEW</span>
+      </div>
+      <div class="footer-links">
+        <div class="link-group">
+          <h3>Navegación</h3>
+          <a href="index.html">Inicio</a>
+          <a href="movies.html">Películas</a>
+          <a href="series.html">Series</a>
+          <a href="#">Nuevo</a>
+        </div>
+        <div class="link-group">
+          <h3>Legal</h3>
+          <a href="#">Términos</a>
+          <a href="#">Privacidad</a>
+          <a href="#">Cookies</a>
+        </div>
+        <div class="link-group">
+          <h3>Contacto</h3>
+          <a href="#">Soporte</a>
+          <a href="#">Facebook</a>
+          <a href="#">Twitter</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">
+      <p>&copy; 2025 Nextview. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+  <script src="auth.js"></script>
+  <script src="navigation.js"></script>
+</body>
+
+</html>
